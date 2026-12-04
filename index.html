@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣上班族「真實時薪 ＆ 離職安全墊」計算機</title>
+  <meta name="description" content="算算看扣掉通勤、加班與工作隱形成本後，你的真實時薪剩多少？順便測出你的存款夠撐幾個月的離職安全墊，一鍵生成 Threads / IG 分享圖卡。" />
+  <meta property="og:title" content="台灣上班族「真實時薪 ＆ 離職安全墊」計算機" />
+  <meta property="og:description" content="月薪 5 萬但每天通勤＋加班，真實時薪竟然比打工還低？30 秒測出你的真實時薪與離職底氣！" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --surface-soft: #f1efe9;
+      --ink: #18181b;
+      --ink-muted: #52525b;
+      --border: #e4e2da;
+      --accent: #ea580c;
+      --accent-dark: #c2410c;
+      --accent-soft: #fff7ed;
+      --safe: #059669;
+      --safe-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 16px;
+      --shadow: 0 8px 30px rgba(24, 24, 27, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 16px 64px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding-top: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid #fed7aa;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(26px, 5vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--ink-muted);
+      font-size: 15px;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-divider {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin: 20px 0 12px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 44px 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fcfcfa;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
+      background: #fff;
+    }
+
+    .unit {
+      position: absolute;
+      right: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    /* Result Panel */
+    .result-hero {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .persona-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fed7aa;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .wage-compare {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .real-wage-label {
+      font-size: 13px;
+      color: #a1a1aa;
+    }
+
+    .real-wage-value {
+      font-size: clamp(36px, 7vw, 48px);
+      font-weight: 900;
+      color: #fb923c;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .nominal-box {
+      text-align: right;
+    }
+
+    .nominal-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #e4e4e7;
+      text-decoration: line-through;
+      text-decoration-color: #ef4444;
+    }
+
+    .wage-drop {
+      font-size: 13px;
+      color: #fca5a5;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .min-wage-bar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 13px;
+      color: #d4d4d8;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric-box {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    .metric-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .runway-card {
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+      border: 1.5px solid transparent;
+    }
+
+    .runway-card.danger { background: var(--danger-soft); border-color: #fecaca; color: #991b1b; }
+    .runway-card.warn   { background: var(--warn-soft);   border-color: #fde68a; color: #92400e; }
+    .runway-card.safe   { background: var(--safe-soft);   border-color: #a7f3d0; color: #065f46; }
+
+    .runway-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .runway-months {
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .runway-desc {
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 480px) {
+      .actions { grid-template-columns: 1fr; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: #e7e5dd; }
+
+    /* Paid Product CTA Box */
+    .cta-box {
+      background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+      border: 1.5px solid #fdba74;
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .cta-tag {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      margin-bottom: 6px;
+    }
+
+    .cta-title {
+      font-size: 17px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .cta-list {
+      list-style: none;
+      font-size: 13px;
+      color: #44403c;
+      margin-bottom: 14px;
+    }
+
+    .cta-list li {
+      margin-bottom: 4px;
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .cta-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--accent-dark);
+      font-weight: 900;
+    }
+
+    .btn-cta {
+      width: 100%;
+      background: var(--ink);
+      color: #fff;
+      padding: 13px 16px;
+      font-size: 15px;
+    }
+
+    .btn-cta:hover { background: #27272a; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    canvas#shareCanvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">台灣上班族免費測算工具</div>
+      <h1>真實時薪 ＆ 離職安全墊計算機</h1>
+      <p class="subtitle">扣掉通勤、無薪加班與工作隱形成本後，你每小時到底賺多少？存款又夠撐幾個月？</p>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Inputs -->
+      <section class="card">
+        <div class="card-title">1. 輸入你的工作與財務現況</div>
+
+        <div class="row-2">
+          <div class="field">
+            <div class="field-header">
+              <label for="monthlySalary">稅前月薪</label>
+            </div>
+            <div class="input-wrap">
+              <input id="monthlySalary" type="number" min="0" step="1000" value="48000" />
+              <span class="unit">元</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="bonusMonths">年終＋獎金</label>
+            </div>
+            <div class="input-wrap">
+              <input id="bonusMonths" type="number" min="0" max="24" step="0.5" value="2" />
+              <span class="unit">個月</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <div class="field-header">
+              <label for="weeklyHours">每週實際工時</label>
+            </div>
+            <div class="input-wrap">
+              <input id="weeklyHours" type="number" min="1" max="120" step="1" value="45" />
+              <span class="unit">小時</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="commuteMins">每日來回通勤</label>
+            </div>
+            <div class="input-wrap">
+              <input id="commuteMins" type="number" min="0" max="360" step="5" value="70" />
+              <span class="unit">分鐘</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="workCosts">每月因工作產生的隱形成本</label>
+            <span class="hint">交通費、外食差額、咖啡、治裝</span>
+          </div>
+          <div class="input-wrap">
+            <input id="workCosts" type="number" min="0" step="500" value="5500" />
+            <span class="unit">元/月</span>
+          </div>
+          <label class="checkbox-row">
+            <input id="deductInsurance" type="checkbox" checked />
+            自動估算扣除勞健保自付額（約月薪 3.5%）
+          </label>
+        </div>
+
+        <div class="section-divider">離職安全墊測算（存款底氣）</div>
+
+        <div class="row-2">
+          <div class="field">
+            <div class="field-header">
+              <label for="savings">可動用緊急存款</label>
+            </div>
+            <div class="input-wrap">
+              <input id="savings" type="number" min="0" step="10000" value="240000" />
+              <span class="unit">元</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="livingCost">每月最低必要開銷</label>
+            </div>
+            <div class="input-wrap">
+              <input id="livingCost" type="number" min="1000" step="1000" value="26000" />
+              <span class="unit">元</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Results -->
+      <section class="card">
+        <div class="card-title">2. 你的真實診斷結果</div>
+
+        <div class="result-hero">
+          <div class="persona-tag" id="personaTag">診斷計算中...</div>
+          <div class="wage-compare">
+            <div>
+              <div class="real-wage-label">你的真實時薪</div>
+              <div class="real-wage-value" id="realWageVal">NT$ 0</div>
+            </div>
+            <div class="nominal-box">
+              <div class="real-wage-label">帳面時薪（含年終）</div>
+              <div class="nominal-value" id="nominalWageVal">NT$ 0</div>
+              <div class="wage-drop" id="wageDropVal">縮水 0%</div>
+            </div>
+          </div>
+          <div class="min-wage-bar">
+            <span id="minWageCompare">對比基本時薪（196 元）：--</span>
+            <span id="annualNetText">估算實領年收：--</span>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-box">
+            <div class="metric-label">每年隱形工時（通勤＋加班）</div>
+            <div class="metric-val" id="hiddenHoursVal">0 小時</div>
+            <div class="metric-sub" id="hiddenDaysSub">相當於白送 0 天</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">每月真實淨存能力</div>
+            <div class="metric-val" id="monthlySaveVal">NT$ 0</div>
+            <div class="metric-sub" id="sixMonthGoalSub">存滿 6 個月安全墊需 --</div>
+          </div>
+        </div>
+
+        <div class="runway-card warn" id="runwayCard">
+          <div class="runway-top">
+            <strong id="runwayBadge">離職安全墊</strong>
+            <span class="runway-months" id="runwayMonthsVal">0.0 個月</span>
+          </div>
+          <div class="runway-desc" id="runwayDesc"></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="downloadCardBtn">📸 下載限動／Threads 圖卡</button>
+          <button class="btn btn-secondary" id="copyTextBtn">📋 複製 Threads 分享文案</button>
+        </div>
+
+        <!-- Monetization CTA -->
+        <div class="cta-box">
+          <div class="cta-tag">🔥 給想存夠底氣、準備談加薪或轉職的你</div>
+          <div class="cta-title">《上班族財務安全墊 ＆ 轉職談薪全套系統》</div>
+          <ul class="cta-list">
+            <li>Google Sheets / Excel 自動化收支與 12 個月安全墊追蹤表</li>
+            <li>台灣上班族離職交接＋勞健保空窗期避雷檢核表（Notion 通用）</li>
+            <li>高成功率加薪／轉職談薪話術腳本（含薪資結構拆解）</li>
+          </ul>
+          <a id="portalyCtaBtn" href="#" target="_blank" rel="noopener" class="btn btn-cta">
+            立即領取完整工具包（早鳥優惠 NT$ 399）→
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      本計算機僅供個人職場與財務現況估算參考，實際勞健保自付額與所得稅依個人級距為準，非正式財務或法律建議。<br />
+      <span id="footerBrand"></span>
+    </footer>
+  </div>
+
+  <canvas id="shareCanvas" width="1080" height="1350"></canvas>
+  <div class="toast" id="toast">已複製！</div>
+
+  <script>
+    // ==========================================
+    // 【上線前只要改這 3 行設定】
+    // ==========================================
+    const CONFIG = {
+      PORTALY_URL: "https://portaly.cc/salarylab/product/o5oQvu87jKN82gaoiJ6b", // 已綁定你的 Portaly 商品頁
+      THREADS_HANDLE: "@salarylab",               // 之後換成你的 Threads 帳號
+      SITE_LABEL: "免費測算工具｜真實時薪計算機",   // 顯示在圖卡底部
+      MIN_HOURLY_WAGE: 196                        // 台灣基本時薪參考值
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => Math.round(n).toLocaleString("zh-TW");
+
+    $("portalyCtaBtn").href = CONFIG.PORTALY_URL;
+    $("footerBrand").textContent = `${CONFIG.SITE_LABEL} · ${CONFIG.THREADS_HANDLE}`;
+
+    let latestState = {};
+
+    function calculate() {
+      const monthlySalary = Math.max(0, Number($("monthlySalary").value) || 0);
+      const bonusMonths = Math.max(0, Number($("bonusMonths").value) || 0);
+      const weeklyHours = Math.max(1, Number($("weeklyHours").value) || 40);
+      const commuteMins = Math.max(0, Number($("commuteMins").value) || 0);
+      const workCosts = Math.max(0, Number($("workCosts").value) || 0);
+      const deductInsurance = $("deductInsurance").checked;
+      const savings = Math.max(0, Number($("savings").value) || 0);
+      const livingCost = Math.max(1000, Number($("livingCost").value) || 20000);
+
+      // Annual income
+      const grossAnnual = monthlySalary * (12 + bonusMonths);
+      const insuranceAnnual = deductInsurance ? monthlySalary * 0.035 * 12 : 0;
+      const netAnnualBeforeWorkCost = Math.max(0, grossAnnual - insuranceAnnual);
+      const realAnnualNet = Math.max(0, netAnnualBeforeWorkCost - workCosts * 12);
+
+      // Hours per year (assume 50 working weeks / 250 working days)
+      const standardWeeklyHours = 40;
+      const nominalAnnualHours = standardWeeklyHours * 50; // 2000 hrs
+      const commuteAnnualHours = (commuteMins / 60) * 250;
+      const overtimeAnnualHours = Math.max(0, weeklyHours - standardWeeklyHours) * 50;
+      const realAnnualHours = weeklyHours * 50 + commuteAnnualHours;
+      const hiddenAnnualHours = commuteAnnualHours + overtimeAnnualHours;
+
+      const nominalWage = grossAnnual / nominalAnnualHours;
+      const realWage = realAnnualHours > 0 ? realAnnualNet / realAnnualHours : 0;
+      const dropPct = nominalWage > 0 ? Math.max(0, ((nominalWage - realWage) / nominalWage) * 100) : 0;
+
+      // Runway
+      const runwayMonths = savings / livingCost;
+      const monthlyTakeHome = netAnnualBeforeWorkCost / 12;
+      const monthlySave = monthlyTakeHome - livingCost - workCosts;
+      const target6m = livingCost * 6;
+      const gap6m = Math.max(0, target6m - savings);
+
+      // Persona diagnosis
+      let persona = "";
+      if (realWage < CONFIG.MIN_HOURLY_WAGE) {
+        persona = "🔥 隱形做功德大師（真實時薪低於基本工資）";
+      } else if (dropPct >= 35) {
+        persona = "🚇 通勤加班燃燒型社畜";
+      } else if (runwayMonths >= 12 && realWage >= 350) {
+        persona = "💎 隨時可拍桌的職場自由人";
+      } else if (realWage >= 320) {
+        persona = "🚀 高效高薪實力派";
+      } else {
+        persona = "⚖️ 穩健求生中產戰士";
+      }
+
+      // Runway status
+      let runwayClass = "warn";
+      let runwayBadge = "";
+      let runwayDesc = "";
+      if (runwayMonths < 3) {
+        runwayClass = "danger";
+        runwayBadge = "🔴 裸辭高風險區";
+        runwayDesc = "目前存款少於 3 個月基本開銷，貿然裸辭心理壓力會非常大。建議先穩住現金流、盤點開支，同時秘密面試「騎驢找馬」。";
+      } else if (runwayMonths < 6) {
+        runwayClass = "warn";
+        runwayBadge = "🟡 警戒緩衝區";
+        runwayDesc = "你有基本緩衝期，適合開始更新履歷、積極面試談薪，但建議補齊到 6 個月以上再考慮裸辭或休息。";
+      } else if (runwayMonths < 12) {
+        runwayClass = "safe";
+        runwayBadge = "🟢 安心轉職區";
+        runwayDesc = "很棒！你有足夠的離職底氣，面對不合理的工作或薪資時，不用因為缺錢而被迫妥協，隨時可以主動談加薪或跳槽。";
+      } else {
+        runwayClass = "safe";
+        runwayBadge = "💎 高度掌控自由區";
+        runwayDesc = "你的安全墊超過 1 年！你擁有極高的選擇權，無論是轉職、進修、Gap Year 或發展副業，都有充裕空間。";
+      }
+
+      // Render UI
+      $("personaTag").textContent = persona;
+      $("realWageVal").textContent = `NT$ ${fmt(realWage)}`;
+      $("nominalWageVal").textContent = `NT$ ${fmt(nominalWage)}`;
+      $("wageDropVal").textContent = `真實縮水 ${dropPct.toFixed(0)}%`;
+
+      const ratio = (realWage / CONFIG.MIN_HOURLY_WAGE).toFixed(2);
+      $("minWageCompare").textContent = `對比基本時薪 (${CONFIG.MIN_HOURLY_WAGE}元)：${ratio} 倍`;
+      $("annualNetText").textContent = `扣隱形成本後年實得：NT$ ${fmt(realAnnualNet)}`;
+
+      $("hiddenHoursVal").textContent = `${fmt(hiddenAnnualHours)} 小時`;
+      $("hiddenDaysSub").textContent = `相當於每年多花 ${(hiddenAnnualHours / 24).toFixed(1)} 整天`;
+
+      $("monthlySaveVal").textContent = `${monthlySave >= 0 ? "" : "-"}NT$ ${fmt(Math.abs(monthlySave))}`;
+      if (gap6m === 0) {
+        $("sixMonthGoalSub").textContent = "已達成 6 個月安全墊目標！";
+      } else if (monthlySave > 0) {
+        $("sixMonthGoalSub").textContent = `存滿 6 個月安全墊還需 ${Math.ceil(gap6m / monthlySave)} 個月`;
+      } else {
+        $("sixMonthGoalSub").textContent = "目前收支偏緊，建議先檢視固定支出";
+      }
+
+      const rc = $("runwayCard");
+      rc.className = `runway-card ${runwayClass}`;
+      $("runwayBadge").textContent = runwayBadge;
+      $("runwayMonthsVal").textContent = `${runwayMonths.toFixed(1)} 個月`;
+      $("runwayDesc").textContent = runwayDesc;
+
+      latestState = {
+        persona,
+        realWage: fmt(realWage),
+        nominalWage: fmt(nominalWage),
+        dropPct: dropPct.toFixed(0),
+        ratio,
+        hiddenHours: fmt(hiddenAnnualHours),
+        hiddenDays: (hiddenAnnualHours / 24).toFixed(1),
+        runwayMonths: runwayMonths.toFixed(1),
+        runwayBadge
+      };
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function drawAndDownloadCard() {
+      const canvas = $("shareCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = 1080, H = 1350;
+
+      // Background
+      ctx.fillStyle = "#18181b";
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle warm glow
+      const grad = ctx.createRadialGradient(880, 220, 40, 880, 220, 620);
+      grad.addColorStop(0, "rgba(234, 88, 12, 0.35)");
+      grad.addColorStop(1, "rgba(24, 24, 27, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Header tag
+      ctx.fillStyle = "#fb923c";
+      ctx.font = "700 32px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+      ctx.fillText("台灣上班族真實時薪診斷報告", 80, 120);
+
+      // Persona
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 44px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+      ctx.fillText(latestState.persona, 80, 200);
+
+      // Divider
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(80, 250);
+      ctx.lineTo(W - 80, 250);
+      ctx.stroke();
+
+      // Main big number box
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      roundRect(ctx, 80, 300, W - 160, 320, 28);
+      ctx.fill();
+
+      ctx.fillStyle = "#a1a1aa";
+      ctx.font = "600 32px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+      ctx.fillText("扣掉通勤、加班與隱形成本後的真實時薪", 130, 375);
+
+      ctx.fillStyle = "#fb923c";
+      ctx.font = "900 116px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+      ctx.fillText(`NT$ ${latestState.realWage}`, 130, 510);
+
+      ctx.fillStyle = "#fca5a5";
+      ctx.font = "700 32px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+      ctx.fillText(`帳面時薪 NT$ ${latestState.nominalWage}  →  縮水 ${latestState.dropPct}%（基本時薪 ${latestState.ratio} 倍）`, 130, 578);
+
+      // Two metric cards
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      roundRect(ctx, 80, 665, 440, 240, 24);
+      ctx.fill();
+      roundRect(ctx, 560, 665, 440, 240, 24);
+      ctx.fill();
+
+      ctx.fillStyle = "#a1a1aa";
+      ctx.font = "600 28px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+      ctx.fillText("每年隱形工時（通勤＋加班）", 120, 730);
+      ctx.fillText("離職安全墊（存款可撐）", 600, 730);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 62px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+      ctx.fillText(`${latestState.hiddenHours} 小時`, 120, 820);
+      ctx.fillStyle = "#34d399";
+      ctx.fillText(`${latestState.runwayMonths} 個月`, 600, 820);
+
+      ctx.fillStyle = "#d4d4d8";
+      ctx.font = "600 26px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+      ctx.fillText(`相當於白送 ${latestState.hiddenDays} 整天`, 120, 872);
+      ctx.fillText(latestState.runwayBadge, 600, 872);
+
+      // Bottom CTA / Watermark
+      ctx.fillStyle = "rgba(251, 146, 60, 0.14)";
+      roundRect(ctx, 80, 960, W - 160, 180, 24);
+      ctx.fill();
+
+      ctx.fillStyle = "#fed7aa";
+      ctx.font = "800 34px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+      ctx.fillText("你也敢算算看自己的真實時薪嗎？", 130, 1035);
+      ctx.fillStyle = "#e4e4e7";
+      ctx.font = "600 28px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+      ctx.fillText(`搜尋「${CONFIG.SITE_LABEL}」或追蹤 ${CONFIG.THREADS_HANDLE}`, 130, 1095);
+
+      ctx.fillStyle = "#71717a";
+      ctx.font = "600 24px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+      ctx.fillText("資料僅於本機瀏覽器計算，不會上傳個人薪資資訊", 80, 1265);
+
+      const link = document.createElement("a");
+      link.download = "真實時薪診斷圖卡.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("📸 診斷圖卡已下載，可直接發 Threads / IG 限動！");
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    $("downloadCardBtn").addEventListener("click", drawAndDownloadCard);
+
+    $("copyTextBtn").addEventListener("click", async () => {
+      const text = [
+        `剛剛手賤算了一下自己的真實時薪直接破防🫠`,
+        `我的職場稱號：${latestState.persona}`,
+        `💸 帳面時薪 NT$${latestState.nominalWage} → 真實時薪剩 NT$${latestState.realWage}（直接縮水 ${latestState.dropPct}%）`,
+        `⏰ 每年通勤＋加班多花 ${latestState.hiddenHours} 小時（等於 ${latestState.hiddenDays} 整天）`,
+        `🛡️ 離職安全墊：${latestState.runwayMonths} 個月（${latestState.runwayBadge}）`,
+        `有人比我更慘嗎？👇`
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("📋 已複製！去 Threads 貼上開聊吧");
+      } catch {
+        showToast("複製失敗，請手動截圖分享");
+      }
+    });
+
+    document.querySelectorAll("input").forEach((el) => {
+      el.addEventListener("input", calculate);
+      el.addEventListener("change", calculate);
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
