@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣「接案報價反推 ＆ 勞務報酬單 PDF 產生器」｜上班族底氣研究所</title>
+  <meta name="description" content="台灣自由接案、斜槓副業必備免費工具：反推合理報價避免虧錢，內建標準台灣勞務報酬單 PDF 產生器，自動算扣繳稅與二代健保！" />
+  <style>
+    :root {
+      --bg: #f7f6f2; --surface: #ffffff; --surface-soft: #f1efe9;
+      --ink: #18181b; --ink-muted: #52525b; --border: #e4e2da;
+      --accent: #ea580c; --accent-dark: #c2410c; --accent-soft: #fff7ed;
+      --radius: 16px; --shadow: 0 8px 30px rgba(24,24,27,0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.6; padding: 16px 16px 64px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    .topnav {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+      margin-bottom: 24px; padding: 8px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow);
+    }
+    .topnav a {
+      text-decoration: none; color: var(--ink-muted); font-size: 14px; font-weight: 700;
+      padding: 8px 16px; border-radius: 999px; transition: all 0.15s;
+    }
+    .topnav a:hover { background: var(--surface-soft); color: var(--ink); }
+    .topnav a.active { background: var(--ink); color: #fff; }
+    header { text-align: center; margin-bottom: 24px; }
+    .badge {
+      display: inline-block; background: var(--accent-soft); color: var(--accent-dark);
+      border: 1px solid #fed7aa; font-size: 13px; font-weight: 700;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(24px, 5vw, 36px); font-weight: 900; margin-bottom: 8px; }
+    .subtitle { color: var(--ink-muted); font-size: 15px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .card-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 15px; font-weight: 600; background: #fcfcfa; color: var(--ink);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); background: #fff; }
+    .summary-bar {
+      background: var(--ink); color: #fff; border-radius: 14px; padding: 18px 20px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px;
+    }
+    @media (max-width: 640px) { .summary-bar { grid-template-columns: 1fr; } }
+    .sum-label { font-size: 12px; color: #a1a1aa; }
+    .sum-val { font-size: 26px; font-weight: 900; color: #fb923c; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--accent); color: #fff; border: none; padding: 12px 20px;
+      border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn-dark { background: var(--ink); }
+    .btn-dark:hover { background: #27272a; }
+
+    /* Printable Receipt Preview */
+    .receipt {
+      background: #fff; border: 2px solid #18181b; padding: 28px; margin-top: 16px;
+      font-size: 14px; color: #111;
+    }
+    .receipt h2 { text-align: center; font-size: 22px; letter-spacing: 0.15em; margin-bottom: 16px; }
+    .receipt table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .receipt th, .receipt td { border: 1px solid #333; padding: 8px 10px; text-align: left; }
+    .receipt th { background: #f4f4f5; width: 18%; font-weight: 700; }
+    .id-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+    .id-box {
+      border: 1.5px dashed #71717a; height: 110px; display: flex; align-items: center;
+      justify-content: center; color: #71717a; font-size: 13px;
+    }
+    .sig-row { display: flex; justify-content: space-between; margin-top: 20px; font-weight: 700; }
+
+    .cta-box {
+      background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+      border: 1.5px solid #fdba74; border-radius: 14px; padding: 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    footer { text-align: center; margin-top: 28px; font-size: 12px; color: var(--ink-muted); }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .receipt { border: 2px solid #000; margin: 0; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="topnav no-print">
+      <a href="./index.html">💸 真實時薪＆安全墊</a>
+      <a href="./overtime.html">⏰ 加班費＆年終實領</a>
+      <a href="./freelance.html" class="active">🧾 接案報價＆勞報單 PDF</a>
+    </nav>
+
+    <header class="no-print">
+      <div class="badge">斜槓副業 ＆ 自由接案免費工具</div>
+      <h1>接案報價反推 ＆ 勞務報酬單 PDF 產生器</h1>
+      <p class="subtitle">先算清合理報價不虧錢，再一鍵生成標準台灣勞務報酬單 PDF（資料純本機處理，不會上傳）</p>
+    </header>
+
+    <!-- Part 1: Pricing Calculator -->
+    <section class="card no-print">
+      <div class="card-title">1. 接案合理報價反推計算機</div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="targetMonthly">目標每月稅後淨收入（元）</label>
+          <input id="targetMonthly" type="number" value="60000" step="5000" />
+        </div>
+        <div class="field">
+          <label for="billableHours">每月實際「可計費」接案工時</label>
+          <input id="billableHours" type="number" value="80" step="5" />
+        </div>
+        <div class="field">
+          <label for="overheadPct">軟體／設備／稅務與修改緩衝（%）</label>
+          <input id="overheadPct" type="number" value="25" step="5" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="projectHours">本次專案預估投入總時數（含溝通修改）</label>
+          <input id="projectHours" type="number" value="15" step="1" />
+        </div>
+        <div class="field">
+          <label for="urgency">急件加成係數</label>
+          <select id="urgency">
+            <option value="1">一般件（1.0x）</option>
+            <option value="1.3">急件 3 天內（1.3x）</option>
+            <option value="1.5">特急件 24–48 小時（1.5x）</option>
+          </select>
+        </div>
+      </div>
+      <div class="summary-bar">
+        <div>
+          <div class="sum-label">建議最低接案時薪</div>
+          <div class="sum-val" id="minRate">NT$ 0</div>
+        </div>
+        <div>
+          <div class="sum-label">本專案合理報價（保底）</div>
+          <div class="sum-val" id="projQuote" style="color:#34d399;">NT$ 0</div>
+        </div>
+        <div>
+          <div class="sum-label">建議對外開價（預留 15% 議價空間）</div>
+          <div class="sum-val" id="anchorQuote" style="color:#fde047;">NT$ 0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 2: Taiwan Labor Remuneration Receipt Generator -->
+    <section class="card no-print">
+      <div class="card-title">2. 免費台灣「勞務報酬單」填寫與 PDF 匯出</div>
+      <div class="grid-3">
+        <div class="field"><label>付款公司名稱（案主）</label><input id="rCompany" value="〇〇股份有限公司" /></div>
+        <div class="field"><label>專案／勞務內容</label><input id="rProject" value="網站設計與文案撰寫專案" /></div>
+        <div class="field"><label>給付日期</label><input id="rDate" type="date" /></div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>領款人姓名</label><input id="rName" placeholder="請輸入真實姓名" /></div>
+        <div class="field"><label>身分證字號</label><input id="rId" placeholder="選填，列印前再填即可" /></div>
+        <div class="field"><label>戶籍地址</label><input id="rAddr" placeholder="請輸入戶籍地址" /></div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>勞務報酬總額（未扣稅，元）</label><input id="rAmount" type="number" value="25000" step="1000" /></div>
+        <div class="field">
+          <label>所得類別</label>
+          <select id="rType">
+            <option value="50">50 兼職薪資（扣繳門檻 88,501）</option>
+            <option value="9A" selected>9A 執行業務所得（達 20,010 預扣 10%）</option>
+            <option value="9B">9B 稿費／演講費（達 20,010 預扣 10%）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>是否加入職業工會（免扣二代健保）</label>
+          <select id="rUnion">
+            <option value="no" selected>否（達 20,000 扣 2.11%）</option>
+            <option value="yes">是（免扣二代健保，需附工會證明）</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>匯款銀行 ＆ 分行</label><input id="rBank" placeholder="例：國泰世華 (013) 營業部" /></div>
+        <div class="field"><label>銀行帳號</label><input id="rAccount" placeholder="請輸入收款帳號" /></div>
+      </div>
+      <div style="margin-top: 12px;">
+        <button class="btn" onclick="window.print()">🖨️ 一鍵列印 ／ 另存為正式勞報單 PDF</button>
+      </div>
+    </section>
+
+    <!-- Printable Receipt -->
+    <section class="receipt" id="receiptPreview">
+      <h2>勞 務 報 酬 單</h2>
+      <table>
+        <tr><th>付款單位</th><td id="pCompany"></td><th>給付日期</th><td id="pDate"></td></tr>
+        <tr><th>勞務內容</th><td id="pProject" colspan="3"></td></tr>
+        <tr><th>領款人姓名</th><td id="pName"></td><th>身分證字號</th><td id="pId"></td></tr>
+        <tr><th>戶籍地址</th><td id="pAddr" colspan="3"></td></tr>
+        <tr><th>匯款銀行</th><td id="pBank"></td><th>銀行帳號</th><td id="pAccount"></td></tr>
+        <tr><th>所得類別</th><td id="pType"></td><th>報酬總額</th><td id="pAmount"></td></tr>
+        <tr><th>代扣所得稅</th><td id="pTax"></td><th>代扣二代健保</th><td id="pNhi"></td></tr>
+        <tr><th>實領金額</th><td colspan="3" style="font-size:18px;font-weight:900;" id="pNet"></td></tr>
+      </table>
+      <div class="id-boxes">
+        <div class="id-box">身分證正面影本黏貼處</div>
+        <div class="id-box">身分證反面影本黏貼處</div>
+      </div>
+      <div class="sig-row">
+        <span>領款人簽章：_______________________</span>
+        <span>公司經辦／核准：_______________________</span>
+      </div>
+    </section>
+
+    <div class="cta-box no-print" style="margin-top: 24px;">
+      <div>
+        <h3>💼 剛開始斜槓接案，怕報錯價、被白嫖修改或收不到尾款？</h3>
+        <p style="font-size:14px;color:#44403c;">前往《上班族底氣研究所》傳送門，領取完整接案報價收支表、合約避雷清單與職場工具包！</p>
+      </div>
+      <a class="btn btn-dark" href="https://portaly.cc/salarylab" target="_blank" rel="noopener">查看完整數位工具包 →</a>
+    </div>
+
+    <footer class="no-print">
+      本工具所有填寫資料僅在您的瀏覽器本機運作，絕不上傳伺服器；稅務扣繳規則僅供參考，實際以財政部及健保署最新規定為準。
+    </footer>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => Math.round(n).toLocaleString("zh-TW");
+    $("rDate").value = new Date().toISOString().slice(0, 10);
+
+    function calcQuote() {
+      const target = Math.max(0, Number($("targetMonthly").value) || 0);
+      const hrs = Math.max(1, Number($("billableHours").value) || 1);
+      const ov = Math.max(0, Number($("overheadPct").value) || 0) / 100;
+      const pHrs = Math.max(1, Number($("projectHours").value) || 1);
+      const urg = Number($("urgency").value) || 1;
+
+      const minRate = (target * (1 + ov)) / hrs;
+      const quote = minRate * pHrs * urg;
+      const anchor = quote * 1.15;
+
+      $("minRate").textContent = `NT$ ${fmt(minRate)}`;
+      $("projQuote").textContent = `NT$ ${fmt(quote)}`;
+      $("anchorQuote").textContent = `NT$ ${fmt(anchor)}`;
+    }
+
+    function updateReceipt() {
+      const amt = Math.max(0, Number($("rAmount").value) || 0);
+      const type = $("rType").value;
+      const union = $("rUnion").value === "yes";
+
+      let tax = 0;
+      if ((type === "9A" || type === "9B") && amt >= 20010) tax = Math.floor(amt * 0.1);
+      if (type === "50" && amt >= 88501) tax = Math.floor(amt * 0.05);
+
+      const nhi = (!union && amt >= 20000) ? Math.round(amt * 0.0211) : 0;
+      const net = Math.max(0, amt - tax - nhi);
+
+      $("pCompany").textContent = $("rCompany").value || "—";
+      $("pDate").textContent = $("rDate").value || "—";
+      $("pProject").textContent = $("rProject").value || "—";
+      $("pName").textContent = $("rName").value || "（請填寫）";
+      $("pId").textContent = $("rId").value || "（列印後填寫）";
+      $("pAddr").textContent = $("rAddr").value || "（請填寫）";
+      $("pBank").textContent = $("rBank").value || "—";
+      $("pAccount").textContent = $("rAccount").value || "—";
+      $("pType").textContent = $("rType").selectedOptions[0].textContent;
+      $("pAmount").textContent = `NT$ ${fmt(amt)}`;
+      $("pTax").textContent = `NT$ ${fmt(tax)}`;
+      $("pNhi").textContent = `NT$ ${fmt(nhi)}`;
+      $("pNet").textContent = `NT$ ${fmt(net)} 元整`;
+    }
+
+    document.querySelectorAll("input, select").forEach((el) => {
+      el.addEventListener("input", () => { calcQuote(); updateReceipt(); });
+      el.addEventListener("change", () => { calcQuote(); updateReceipt(); });
+    });
+    calcQuote();
+    updateReceipt();
+  </script>
+</body>
+</html>

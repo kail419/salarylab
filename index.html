@@ -45,6 +45,18 @@
       margin: 0 auto;
     }
 
+    .topnav {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+      margin-bottom: 24px; padding: 8px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow);
+    }
+    .topnav a {
+      text-decoration: none; color: var(--ink-muted); font-size: 14px; font-weight: 700;
+      padding: 8px 16px; border-radius: 999px; transition: all 0.15s;
+    }
+    .topnav a:hover { background: var(--surface-soft); color: var(--ink); }
+    .topnav a.active { background: var(--ink); color: #fff; }
+
     header {
       text-align: center;
       margin-bottom: 28px;
@@ -462,6 +474,11 @@
 </head>
 <body>
   <div class="container">
+    <nav class="topnav">
+      <a href="./index.html" class="active">💸 真實時薪＆安全墊</a>
+      <a href="./overtime.html">⏰ 加班費＆年終實領</a>
+      <a href="./freelance.html">🧾 接案報價＆勞報單 PDF</a>
+    </nav>
     <header>
       <div class="badge">台灣上班族免費測算工具</div>
       <h1>真實時薪 ＆ 離職安全墊計算機</h1>

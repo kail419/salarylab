@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣「加班費 ＆ 年終實領」計算機｜上班族底氣研究所</title>
+  <meta name="description" content="依台灣勞基法一鍵計算平日、休息日加班費，檢查公司有沒有少給！內建年終獎金預扣稅與二代健保試算。" />
+  <style>
+    :root {
+      --bg: #f7f6f2; --surface: #ffffff; --surface-soft: #f1efe9;
+      --ink: #18181b; --ink-muted: #52525b; --border: #e4e2da;
+      --accent: #ea580c; --accent-dark: #c2410c; --accent-soft: #fff7ed;
+      --safe: #059669; --radius: 16px; --shadow: 0 8px 30px rgba(24,24,27,0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.6; padding: 16px 16px 64px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .topnav {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+      margin-bottom: 24px; padding: 8px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow);
+    }
+    .topnav a {
+      text-decoration: none; color: var(--ink-muted); font-size: 14px; font-weight: 700;
+      padding: 8px 16px; border-radius: 999px; transition: all 0.15s;
+    }
+    .topnav a:hover { background: var(--surface-soft); color: var(--ink); }
+    .topnav a.active { background: var(--ink); color: #fff; }
+    header { text-align: center; margin-bottom: 24px; }
+    .badge {
+      display: inline-block; background: var(--accent-soft); color: var(--accent-dark);
+      border: 1px solid #fed7aa; font-size: 13px; font-weight: 700;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(24px, 5vw, 36px); font-weight: 900; margin-bottom: 8px; }
+    .subtitle { color: var(--ink-muted); font-size: 15px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    input[type="number"] {
+      width: 100%; padding: 10px 48px 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 16px; font-weight: 700; background: #fcfcfa;
+    }
+    input[type="number"]:focus { outline: none; border-color: var(--accent); background: #fff; }
+    .unit { position: absolute; right: 14px; font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .result-box {
+      background: var(--ink); color: #fff; border-radius: 14px; padding: 20px; margin-bottom: 16px;
+    }
+    .result-label { font-size: 13px; color: #a1a1aa; }
+    .result-big { font-size: 38px; font-weight: 900; color: #fb923c; line-height: 1.15; margin: 4px 0 10px; }
+    .breakdown { font-size: 13px; color: #d4d4d8; border-top: 1px solid rgba(255,255,255,0.14); padding-top: 12px; }
+    .breakdown div { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .note { font-size: 12px; color: var(--ink-muted); background: var(--surface-soft); padding: 12px; border-radius: 10px; }
+    .cta-box {
+      margin-top: 24px; background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+      border: 1.5px solid #fdba74; border-radius: 14px; padding: 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    .cta-box h3 { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+    .cta-box p { font-size: 14px; color: #44403c; }
+    .btn {
+      display: inline-block; background: var(--ink); color: #fff; text-decoration: none;
+      padding: 12px 20px; border-radius: 10px; font-weight: 800; font-size: 14px;
+    }
+    .btn:hover { background: #27272a; }
+    footer { text-align: center; margin-top: 32px; font-size: 12px; color: var(--ink-muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="topnav">
+      <a href="./index.html">💸 真實時薪＆安全墊</a>
+      <a href="./overtime.html" class="active">⏰ 加班費＆年終實領</a>
+      <a href="./freelance.html">🧾 接案報價＆勞報單 PDF</a>
+    </nav>
+
+    <header>
+      <div class="badge">依台灣《勞基法》標準估算</div>
+      <h1>加班費 ＆ 年終獎金實領計算機</h1>
+      <p class="subtitle">算算公司有沒有少給你的加班費，順便測算年終獎金會不會被預扣稅或扣二代健保！</p>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Overtime Calculator -->
+      <section class="card">
+        <div class="card-title">⏰ 1. 勞基法加班費試算</div>
+        <div class="field">
+          <label for="otSalary">月薪（經常性薪資，含固定津貼）</label>
+          <div class="input-wrap">
+            <input id="otSalary" type="number" value="45000" step="1000" min="0" />
+            <span class="unit">元</span>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="weekdayOt">平日加班時數（當次）</label>
+            <div class="input-wrap">
+              <input id="weekdayOt" type="number" value="3" step="0.5" min="0" max="4" />
+              <span class="unit">小時</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="restdayOt">休息日出勤時數（當次）</label>
+            <div class="input-wrap">
+              <input id="restdayOt" type="number" value="8" step="0.5" min="0" max="12" />
+              <span class="unit">小時</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="result-label">法定應領加班費總計（平日＋休息日）</div>
+          <div class="result-big" id="otTotal">NT$ 0</div>
+          <div class="breakdown">
+            <div><span>法定平日每小時工資額（月薪 ÷ 240）</span><strong id="baseHourly">NT$ 0</strong></div>
+            <div><span>平日加班費（前 2 hr × 4/3，後 2 hr × 5/3）</span><strong id="weekdayPay">NT$ 0</strong></div>
+            <div><span>休息日加班費（前 2 hr × 4/3，3-8 hr × 5/3，9+ × 8/3）</span><strong id="restdayPay">NT$ 0</strong></div>
+          </div>
+        </div>
+        <div class="note">
+          💡 <strong>小提醒</strong>：台灣勞基法規定「經常性給與」（如固定伙食津貼、全勤獎金）原則上應計入加班費計算基礎，不只是看底薪！
+        </div>
+      </section>
+
+      <!-- Right: Year-end Bonus Calculator -->
+      <section class="card">
+        <div class="card-title">🧧 2. 年終／三節獎金實領試算</div>
+        <div class="field">
+          <label for="bonusAmount">預計領取獎金金額</label>
+          <div class="input-wrap">
+            <input id="bonusAmount" type="number" value="100000" step="5000" min="0" />
+            <span class="unit">元</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="nhiTier">你的健保投保級距金額</label>
+          <div class="input-wrap">
+            <input id="nhiTier" type="number" value="45800" step="1000" min="27470" />
+            <span class="unit">元</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="prevBonus">同年度已累計領取之獎金（三節＋績效）</label>
+          <div class="input-wrap">
+            <input id="prevBonus" type="number" value="100000" step="5000" min="0" />
+            <span class="unit">元</span>
+          </div>
+        </div>
+
+        <div class="result-box">
+          <div class="result-label">本次獎金估算實領入帳金額</div>
+          <div class="result-big" id="bonusNet" style="color:#34d399;">NT$ 0</div>
+          <div class="breakdown">
+            <div><span>預扣所得稅 5%（單次達 88,501 元門檻）</span><strong id="bonusTax">NT$ 0</strong></div>
+            <div><span>二代健保補充保費 2.11%（累計超 4 倍投保額）</span><strong id="bonusNhi">NT$ 0</strong></div>
+            <div><span>本次預估扣除合計</span><strong id="bonusDeduct">NT$ 0</strong></div>
+          </div>
+        </div>
+        <div class="note">
+          💡 <strong>省心提醒</strong>：被預扣的 5% 所得稅只是「先扣繳」，隔年 5 月報稅時多退少補；但二代健保 2.11% 扣掉就不會退還。
+        </div>
+      </section>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>🔥 想少加班也能準時下班、存滿離職底氣？</h3>
+        <p>領取《上班族離職底氣包》自動化試算表＋談薪手冊，讓你的時間賣出更高價！</p>
+      </div>
+      <a class="btn" href="https://portaly.cc/salarylab" target="_blank" rel="noopener">前往上班族底氣研究所傳送門 →</a>
+    </div>
+
+    <footer>
+      本工具依台灣勞基法與健保常見門檻估算，僅供個人參考，實際薪資與稅務以公司薪資單及最新法令公告為準。
+    </footer>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => Math.round(n).toLocaleString("zh-TW");
+
+    function calcOvertime() {
+      const salary = Math.max(0, Number($("otSalary").value) || 0);
+      const wd = Math.max(0, Number($("weekdayOt").value) || 0);
+      const rd = Math.max(0, Number($("restdayOt").value) || 0);
+      const hourly = salary / 240;
+
+      // Weekday: first 2h * 4/3, next 2h * 5/3
+      const wd1 = Math.min(wd, 2);
+      const wd2 = Math.max(0, wd - 2);
+      const weekdayPay = hourly * (wd1 * (4 / 3) + wd2 * (5 / 3));
+
+      // Rest day: first 2h * 4/3, 3-8h * 5/3, 9+h * 8/3
+      const rd1 = Math.min(rd, 2);
+      const rd2 = Math.min(Math.max(0, rd - 2), 6);
+      const rd3 = Math.max(0, rd - 8);
+      const restdayPay = hourly * (rd1 * (4 / 3) + rd2 * (5 / 3) + rd3 * (8 / 3));
+
+      $("baseHourly").textContent = `NT$ ${fmt(hourly)}`;
+      $("weekdayPay").textContent = `NT$ ${fmt(weekdayPay)}`;
+      $("restdayPay").textContent = `NT$ ${fmt(restdayPay)}`;
+      $("otTotal").textContent = `NT$ ${fmt(weekdayPay + restdayPay)}`;
+    }
+
+    function calcBonus() {
+      const bonus = Math.max(0, Number($("bonusAmount").value) || 0);
+      const tier = Math.max(0, Number($("nhiTier").value) || 0);
+      const prev = Math.max(0, Number($("prevBonus").value) || 0);
+
+      // Tax withholding 5% if single payment >= 88501
+      const tax = bonus >= 88501 ? Math.floor(bonus * 0.05) : 0;
+
+      // 2nd Gen NHI 2.11% on portion exceeding 4x tier
+      const cap = tier * 4;
+      const totalAfter = prev + bonus;
+      let taxableNhi = 0;
+      if (totalAfter > cap) {
+        taxableNhi = Math.min(bonus, totalAfter - cap);
+      }
+      const nhi = Math.round(taxableNhi * 0.0211);
+      const deduct = tax + nhi;
+
+      $("bonusTax").textContent = `NT$ ${fmt(tax)}`;
+      $("bonusNhi").textContent = `NT$ ${fmt(nhi)}`;
+      $("bonusDeduct").textContent = `NT$ ${fmt(deduct)}`;
+      $("bonusNet").textContent = `NT$ ${fmt(Math.max(0, bonus - deduct))}`;
+    }
+
+    document.querySelectorAll("input").forEach((el) => {
+      el.addEventListener("input", () => { calcOvertime(); calcBonus(); });
+    });
+    calcOvertime();
+    calcBonus();
+  </script>
+</body>
+</html>
