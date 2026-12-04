@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣上班族「AI 救命指令產生器」｜上班族底氣研究所</title>
+  <meta name="description" content="免費一鍵生成 ChatGPT / Gemini / Claude 台灣職場專用 Prompt：寫週報、高情商回擊奧客、委婉拒絕加班、模擬面試談薪！" />
+  <style>
+    :root {
+      --bg: #f7f6f2; --surface: #ffffff; --surface-soft: #f1efe9;
+      --ink: #18181b; --ink-muted: #52525b; --border: #e4e2da;
+      --accent: #ea580c; --accent-dark: #c2410c; --accent-soft: #fff7ed;
+      --radius: 16px; --shadow: 0 8px 30px rgba(24,24,27,0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.6; padding: 16px 16px 64px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    .topnav {
+      display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+      margin-bottom: 24px; padding: 8px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow);
+    }
+    .topnav a {
+      text-decoration: none; color: var(--ink-muted); font-size: 13px; font-weight: 700;
+      padding: 8px 14px; border-radius: 999px; transition: all 0.15s;
+    }
+    .topnav a:hover { background: var(--surface-soft); color: var(--ink); }
+    .topnav a.active { background: var(--ink); color: #fff; }
+    header { text-align: center; margin-bottom: 24px; }
+    .badge {
+      display: inline-block; background: var(--accent-soft); color: var(--accent-dark);
+      border: 1px solid #fed7aa; font-size: 13px; font-weight: 700;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(24px, 5vw, 36px); font-weight: 900; margin-bottom: 8px; }
+    .subtitle { color: var(--ink-muted); font-size: 15px; }
+    .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 20px; align-items: start; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    select, textarea, input {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 15px; font-family: inherit; background: #fcfcfa; color: var(--ink);
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    select:focus, textarea:focus, input:focus { outline: none; border-color: var(--accent); background: #fff; }
+    .prompt-output {
+      background: var(--ink); color: #f4f4f5; border-radius: 14px; padding: 20px;
+      font-size: 14px; line-height: 1.7; white-space: pre-wrap; min-height: 220px;
+      margin-bottom: 14px; border: 1px solid #27272a;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; background: var(--accent); color: #fff; border: none; padding: 13px 18px;
+      border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn-dark { background: var(--ink); }
+    .btn-dark:hover { background: #27272a; }
+    .cta-box {
+      margin-top: 20px; background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+      border: 1.5px solid #fdba74; border-radius: 14px; padding: 18px;
+    }
+    .cta-box h3 { font-size: 16px; font-weight: 900; margin-bottom: 6px; }
+    .cta-box p { font-size: 13px; color: #44403c; margin-bottom: 12px; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    footer { text-align: center; margin-top: 28px; font-size: 12px; color: var(--ink-muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="topnav">
+      <a href="./index.html">💸 真實時薪＆安全墊</a>
+      <a href="./overtime.html">⏰ 加班費＆年終實領</a>
+      <a href="./freelance.html">🧾 接案報價＆勞報單 PDF</a>
+      <a href="./ai-prompt.html" class="active">🤖 AI 救命指令產生器</a>
+    </nav>
+
+    <header>
+      <div class="badge">ChatGPT / Gemini / Claude 通用</div>
+      <h1>台灣上班族「AI 救命指令」產生器</h1>
+      <p class="subtitle">選好情境與語氣，3 秒生出無翻譯腔、台灣職場專用的高段 Prompt，一鍵複製準時下班！</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-title">1. 選擇你現在遇到的職場難題</div>
+        <div class="field">
+          <label for="scenario">職場情境</label>
+          <select id="scenario">
+            <option value="angry_email">🔥 把生氣草稿翻成「高情商強硬回信」</option>
+            <option value="weekly">📊 把零散筆記變「主管愛看的結構化週報」</option>
+            <option value="refuse">🛡️ 委婉拒絕臨時插單／爆量工作</option>
+            <option value="salary">💰 準備「加薪／轉職談薪」說服話術</option>
+            <option value="threads">🚀 把一個職場觀點寫成「Threads 爆款貼文」</option>
+            <option value="excel">📈 用白話文請 AI 寫出 Excel / Sheets 公式</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="tone">輸出語氣風格</label>
+          <select id="tone">
+            <option value="禮貌但立場極度堅定，不卑微不帶情緒">禮貌但立場堅定（職場護身）</option>
+            <option value="簡潔俐落、結論先行，適合台灣科技業／外商主管閱讀">結論先行・簡潔俐落（主管最愛）</option>
+            <option value="親切自然像真人聊天，完全不要有 AI 腔與翻譯腔">自然口語・無 AI 翻譯腔（社群／LINE）</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="context">輸入你的背景內容（可留白直接用範例）</label>
+          <textarea id="context" placeholder="例如：客戶在交稿前一天又臨時要求免費大改版面，但我合約只包兩次小修改..."></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">2. 你的專屬 AI 指令（直接貼給 AI 用）</div>
+        <div class="prompt-output" id="promptOut"></div>
+        <button class="btn" id="copyBtn">📋 一鍵複製這組 Prompt（去貼給 ChatGPT / Gemini）</button>
+
+        <div class="cta-box">
+          <h3>⚡ 想要完整 50 組職場指令 ＋ 100 組 AI 副業爆文指令？</h3>
+          <p>免費版提供 6 種核心情境；想解鎖完整《AI 效率外掛 50 組指令庫》（NT$299）與《AI 自媒體爆款系統》（NT$399），點擊下方傳送門立即帶走！</p>
+          <a class="btn btn-dark" href="https://portaly.cc/salarylab" target="_blank" rel="noopener">前往上班族底氣研究所傳送門 →</a>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      本工具為免費純前端 Prompt 產生器，輸入內容僅於您的瀏覽器本機處理，不會上傳至任何伺服器。
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">📋 已複製！直接貼到 ChatGPT / Gemini 即可使用</div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const templates = {
+      angry_email: (tone, ctx) => `請扮演台灣資深職場溝通顧問。以下是我很想發火的草稿／狀況：\n「${ctx}」\n\n請幫我改寫成一封專業的商務 Email（與一版精簡的 LINE 訊息），要求：\n1. 語氣風格：${tone}\n2. 拿掉所有情緒字眼，但完整保留我的核心底線與立場，讓對方清楚意識到責任歸屬。\n3. 結尾給出明確的下一步行動與期限。`,
+      weekly: (tone, ctx) => `請扮演台灣企業高階主管幕僚。以下是我這週零散的工作紀錄：\n「${ctx}」\n\n請幫我整理成一份 300 字內的「高含金量結構化週報」，包含：\n1. 本週核心進度（幫我用成果導向的方式改寫，盡量帶出價值）\n2. 目前卡點與需要主管拍板／協助的項目\n3. 下週 Top 3 優先事項\n語氣風格：${tone}。`,
+      refuse: (tone, ctx) => `請扮演台灣職場向上管理專家。我遇到的工作量爆表狀況如下：\n「${ctx}」\n\n請幫我寫出 2 個不同策略的回覆範本：\n- 版本 A（請主管排優先順序）：不直接說「我做不到」，而是列出手上任務與所需工時，請主管決定先做哪一件。\n- 版本 B（縮小範圍先交 MVP）：提出折衷方案，先交付核心 80% 價值。\n語氣風格：${tone}。`,
+      salary: (tone, ctx) => `請扮演台灣資深獵頭與談薪教練。我的背景與目標如下：\n「${ctx}」\n\n請幫我產出：\n1. 一段 200 字內「有理有據、不卑微」的談薪／提加薪口語腳本\n2. 對方如果壓價或回「今年預算有限」時的 2 個高段反制話術\n語氣風格：${tone}。`,
+      threads: (tone, ctx) => `請扮演台灣 Threads（脆）破萬瀏覽創作者。我想分享的主題／觀點是：\n「${ctx}」\n\n請幫我寫出 3 篇風格不同的 Threads 貼文（每篇 150 字內）：\n1. 反常識痛點型（第一句就要讓人停下來看）\n2. 職場共鳴提問型（結尾引導脆友在留言區分享經驗）\n3. 乾貨清單型（讓人想按收藏）\n語氣風格：${tone}，禁止使用制式行銷用語與過多 hashtag。`,
+      excel: (tone, ctx) => `請扮演 Google Sheets 與 Excel 自動化專家。我想計算的需求是：\n「${ctx}」\n\n請給我：\n1. 可直接複製貼上的完整公式（請自動包好 IFERROR 防呆）\n2. 用最白話的台灣中文解釋公式每個區塊在做什麼\n3. 提醒我最容易填錯或報錯的 1 個注意事項。`
+    };
+
+    const defaults = {
+      angry_email: "客戶在交稿前一天臨時要求免費大改版面，但合約只含 2 次微調，再改會影響我下個專案。",
+      weekly: "這週把客戶報價流程重做了一次省下 3 小時、開了兩次跨部門會議、網站改版卡在設計還沒給圖。",
+      refuse: "主管週五下午 4 點臨時丟一個急件要下週一早上交，但我手上還有兩個月報還沒做完。",
+      salary: "目前月薪 48K，這半年多扛了整個專案管理並幫團隊提升 20% 效率，想談調薪到 55K。",
+      threads: "台灣上班族把通勤時間跟無薪加班扣掉後，很多人真實時薪其實跟基本工資差不多。",
+      excel: "A 欄是日期、B 欄是支出分類、C 欄是金額，我想自動加總這個月「餐飲」總共花了多少錢。"
+    };
+
+    function render() {
+      const sc = $("scenario").value;
+      const tone = $("tone").value;
+      const ctx = $("context").value.trim() || defaults[sc];
+      $("promptOut").textContent = templates[sc](tone, ctx);
+    }
+
+    $("scenario").addEventListener("change", render);
+    $("tone").addEventListener("change", render);
+    $("context").addEventListener("input", render);
+
+    $("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("promptOut").textContent);
+        const t = $("toast");
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2000);
+      } catch {
+        alert("複製失敗，請手動選取文字複製");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
